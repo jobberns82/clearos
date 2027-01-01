@@ -1,0 +1,41 @@
+/* Alle kleuren. Een thema is twee regels: licht en donker. De rest van de opmaak gebruikt alleen deze variabelen.
+   --p accent, --p-hi lichter, --p-lo donkerder, --soft en --tint zachte vlakken, --mat achter alles, --main het hoofdvlak. */
+:root {
+  color-scheme: light;
+  --shell: #fbfcfc; --surface: #fdfefe; --surface2: #f5f8f9;
+  --ink: #0f1b21; --ink2: #44535c; --ink3: #697880;
+  --line: #e2e8eb; --line2: #d5dde1;
+  --ok: #23805a; --ok-soft: #e3f2ea; --warn: #b7791f; --warn-soft: #fbf3e3; --bad: #c4452f; --bad-soft: #fbe9e5;
+  --nav: #13232b; --nav-ink: #f1f6f7;
+}
+[data-mode=dark] {
+  color-scheme: dark;
+  --mat: #080b11; --shell: #121721; --main: #0d111a; --surface: #181e29; --surface2: #1f2633;
+  --ink: #eef3f5; --ink2: #b4c1c8; --ink3: #8a9aa2;
+  --line: #ffffff14; --line2: #ffffff24; --soft: #272f3d; --tint: #363f51;
+  --ok: #5cc093; --ok-soft: #173327; --warn: #e0a64a; --warn-soft: #33290f; --bad: #ef7a64; --bad-soft: #3a1d18;
+  --nav: var(--p); --nav-ink: #fff;
+}
+
+[data-theme=standaard][data-mode=light] { --p: #007494; --p-hi: #1198ba; --p-lo: #005167; --soft: #def4fa; --tint: #bce8f3; --mat: #dfe4e7; --main: #f3f6f7; }
+[data-theme=standaard][data-mode=dark] { --p: #007fa3; --p-hi: #2bbbe0; --p-lo: #005770; }
+[data-theme=staal][data-mode=light] { --p: #2b66a2; --p-hi: #4988c3; --p-lo: #1b4673; --soft: #e4f0fb; --tint: #c6def5; --mat: #dfe3e9; --main: #f3f5f8; }
+[data-theme=staal][data-mode=dark] { --p: #3272b3; --p-hi: #63a8ea; --p-lo: #215283; }
+[data-theme=grafiet][data-mode=light] { --p: #4e5867; --p-hi: #6e7a8c; --p-lo: #313843; --soft: #e9edf2; --tint: #d3dae3; --mat: #e0e1e3; --main: #f4f4f5; }
+[data-theme=grafiet][data-mode=dark] { --p: #616c7c; --p-hi: #a0adc0; --p-lo: #3f4856; }
+[data-theme=marine][data-mode=light] { --p: #1b50c5; --p-hi: #4172e1; --p-lo: #10358d; --soft: #e5edff; --tint: #c7d8ff; --mat: #dde2ec; --main: #f2f5fa; }
+[data-theme=marine][data-mode=dark] { --p: #2b62e0; --p-hi: #6b96ff; --p-lo: #1a43aa; }
+[data-theme=bos][data-mode=light] { --p: #117a48; --p-hi: #219d60; --p-lo: #095531; --soft: #e0f6ea; --tint: #bdebd2; --mat: #dde5e0; --main: #f2f6f4; }
+[data-theme=bos][data-mode=dark] { --p: #11804c; --p-hi: #34c47f; --p-lo: #0a5c35; }
+[data-theme=paars][data-mode=light] { --p: #6b40bd; --p-hi: #8a63d6; --p-lo: #482a88; --soft: #efe9fc; --tint: #ddd1f7; --mat: #e2dfe9; --main: #f5f3f9; }
+[data-theme=paars][data-mode=dark] { --p: #7c4dd6; --p-hi: #a983f5; --p-lo: #553196; }
+[data-theme=magenta][data-mode=light] { --p: #b51a78; --p-hi: #da3b99; --p-lo: #800f54; --soft: #fce8f4; --tint: #f7cce6; --mat: #e7dee4; --main: #f8f3f6; }
+[data-theme=magenta][data-mode=dark] { --p: #c4227f; --p-hi: #ee55ad; --p-lo: #98125f; }
+[data-theme=oranje][data-mode=light] { --p: #ff8201; --p-hi: #ff9f3d; --p-lo: #c26100; --soft: #fef0e2; --tint: #fbdcbd; --mat: #ebe3dc; --main: #fbf6f2; }
+[data-theme=oranje][data-mode=dark] { --p: #ff8201; --p-hi: #ff9f3d; --p-lo: #f26a00; --nav-ink: #1a0e03; }
+
+/* Meer contrast op verzoek van het systeem. */
+@media (prefers-contrast: more) {
+  :root { --ink2: #24323a; --ink3: #44535c; --line: #9aa8af; --line2: #6c7b83; }
+  [data-mode=dark] { --ink2: #e2eaee; --ink3: #c3cfd5; --line: #ffffff66; --line2: #ffffff99; }
+}

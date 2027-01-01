@@ -1,0 +1,67 @@
+/* Het raam: merk, kopregel, zijbalk en hoofdvlak. Daarnaast inloggen en de eerste start. */
+.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; background: var(--shell); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px; font-size: 23px; font-weight: 600; letter-spacing: -.01em; }
+.brand .thin { font-weight: 350; }
+.mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--p); }
+.mark svg { width: 28px; height: 28px; fill: #fff; stroke: none; }
+.top { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 20px 24px 16px 0; }
+.crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: var(--ink2); white-space: nowrap; }
+.crumbs b { color: var(--ink); font-weight: 500; }
+
+.side { grid-row: 2; display: flex; flex-direction: column; padding: 0 20px 24px; }
+.search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface2); color: var(--ink3); }
+.search:focus-within { border-color: var(--p-hi); }
+.search input:not([type=checkbox]) { height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.side .label { margin: 18px 12px 6px; color: var(--ink3); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; }
+.side .item { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 14px; border-radius: 10px; font-size: 14.5px; text-align: left; transition: background-color .12s; }
+.side .item:hover { background: var(--hover); }
+.side .item:active { background: var(--soft); }
+.side .item.on { background: linear-gradient(100deg, color-mix(in srgb, var(--nav) 82%, #fff), var(--nav) 70%); color: var(--nav-ink); box-shadow: 0 6px 14px -8px #0a161cb0; }
+.count { margin-left: auto; padding: 0 7px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface2); color: var(--ink2); font-size: 11.5px; }
+
+/* Het vak van de server blijft even groot als het opengaat: de knoppen komen op de plek van de tekst. */
+.server { position: relative; flex: none; margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); }
+.server summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 12px; cursor: pointer; list-style: none; }
+.server summary::-webkit-details-marker { display: none; }
+.server summary > span { min-width: 0; }
+.server summary b, .server summary small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.server summary small { color: var(--ink2); font-size: 12.5px; }
+.server summary > svg { margin-left: auto; transition: rotate .24s var(--spring); }
+.server[open] summary { align-items: center; padding-right: 8px; }
+.server[open] summary > span { visibility: hidden; }
+.server[open] summary > svg { rotate: 180deg; }
+.server .power { position: absolute; left: 4px; right: 28px; top: 50%; translate: 0 -50%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+.server .power button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 46px; border-radius: 8px; font-size: 11.5px; }
+.server .power:has(> :nth-child(4)) button { font-size: 10px; }
+.server .power button:hover { background: var(--hover); }
+.server .power button:active { background: var(--soft); }
+
+.main { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 28px 24px 32px; border-radius: 22px 0 22px 0; background: var(--main); }
+.page { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.menu-button { display: none; }
+
+.login { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px 0; }
+.login .panel { width: min(360px, 90vw); }
+.login.setup .panel { width: min(520px, 94vw); }
+.login .brand { justify-content: center; padding: 0 0 16px; }
+.login .under { display: flex; align-items: center; gap: 10px; color: var(--ink3); }
+
+@media (min-width: 861px) {
+  /* De paginatitel staat op gelijke hoogte met de zoekbalk. */
+  .main { margin-top: -12px; padding-top: 12px; }
+  .head { align-items: flex-start; }
+  .head h1 { line-height: 40px; }
+  .head p { margin-top: -2px; }
+  .head .btn, .head .tabs { margin-top: 1px; }
+  .head .ib { margin-top: 4px; }
+}
+@media (max-width: 860px) {
+  .app { display: block; }
+  .app > .brand, .top .hide { display: none; }
+  .top { gap: 8px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); }
+  .menu-button { display: grid; }
+  .side { display: none; }
+  .app.open .side { display: flex; padding: 0 16px 16px; }
+  .head:not(:has(> .sq)):has(> .grow ~ * ~ *) > .grow { flex-basis: 100%; }   /* meer dan één knop: samen onder de titel */
+  .main { min-height: calc(100vh - 64px); padding: 20px 14px; border-radius: 18px 18px 0 0; }
+}

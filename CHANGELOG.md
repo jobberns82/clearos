@@ -1,0 +1,12 @@
+# Wijzigingen
+
+## 0.9.0
+Eerste versie van clearOS.
+- Nieuwe interface, vanaf nul gebouwd: zijbalk met zoeken, acht kleurthema's in licht en donker, voor computer en telefoon.
+- Alle functies van glassOS 1.19.0: apps met de compose-editor, schijven, shares, gebruikers, bestanden, monitor, taakbeheer, updates, back-up, meldingen en terminal.
+- Dashboard met de vaakst gebruikte apps vooraan en de apps die nu het meeste verbruiken.
+- Uitgesteld afsluiten, vanuit het vak van de server linksonder.
+- Zoeken naar apps en processen vanuit het menu.
+- Een back-up van glassOS is terug te zetten.
+- Schijven met versleuteling, RAID, LVM of ZFS zijn altijd beschermd tegen formatteren en afkoppelen.
+- Het pakket van een update wordt gecontroleerd op de controlesom van GitHub.

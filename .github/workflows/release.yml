@@ -1,0 +1,106 @@
+name: Testen en uitbrengen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml cryptography pytest playwright
+      - run: playwright install --with-deps chromium firefox webkit
+      - run: docker compose version
+      - run: pytest -q
+        env:
+          CLEAROS_BROWSERS: chromium firefox webkit
+      - run: ./bouw.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pakket
+          path: dist/*.deb
+
+  echt:
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pakket
+          path: dist
+      - name: Pakket echt installeren, met systemd en Docker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ./dist/*.deb
+          sudo apt-get install -y --simulate samba avahi-daemon wsdd2
+      - name: Proefschijf in het geheugen
+        run: |
+          sudo modprobe scsi_debug dev_size_mb=256 || { sudo apt-get install -y "linux-modules-extra-$(uname -r)"; sudo modprobe scsi_debug dev_size_mb=256; }
+          sudo udevadm settle
+          lsblk -o NAME,MODEL,SERIAL,SIZE
+      - name: Inloggen, schijf, app en bijwerken op de echte server
+        run: sudo -E python3 tests/echt/proef.py
+      - name: Logboek bij een fout
+        if: failure()
+        run: |
+          sudo journalctl -u clearos --no-pager | tail -50
+          sudo cat /var/lib/clearos/logboek.jsonl
+      - name: Verwijderen laat de gegevens staan
+        run: |
+          sudo apt-get remove -y clearos
+          test -d /var/lib/clearos && test -f /etc/clearos/config.json && ! systemctl is-active clearos
+
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pakket installeren op Debian 13
+        run: |
+          apt-get update
+          ./bouw.sh
+          apt-get install -y ./dist/*.deb
+          apt-get install -y --simulate samba avahi-daemon wsdd2
+          docker compose version
+          CLEAROS_ROOT=/tmp/x CLEAROS_DEV=1 timeout 5 python3 -m clearos || test $? = 124
+      - name: Weigert naast een ander paneel
+        run: |
+          mkdir -p /tmp/ander/DEBIAN
+          printf 'Package: glassos\nVersion: 1\nArchitecture: all\nMaintainer: x\nDescription: x\n' > /tmp/ander/DEBIAN/control
+          dpkg-deb --build /tmp/ander /tmp/ander.deb && dpkg -i /tmp/ander.deb
+          dpkg --purge clearos
+          ! dpkg -i ./dist/*.deb 2> /tmp/fout && grep -q "kan niet naast glassos" /tmp/fout
+
+  release:
+    runs-on: ubuntu-24.04
+    needs: [test, echt, debian]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pakket
+          path: dist
+      - name: Release maken als VERSIE nieuw is
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat VERSIE)
+          # Een gewone release is klaar. Een concept (door een storing bij GitHub half gemaakt) wordt opnieuw gemaakt.
+          if [ "$(gh release view "v$VERSION" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then exit 0; fi
+          gh release delete "v$VERSION" --yes 2>/dev/null || true
+          awk -v v="$VERSION" '$0 ~ "^## " v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notities.md
+          cp "dist/clearos_${VERSION}_all.deb" dist/clearos.deb
+          gh release create "v$VERSION" "dist/clearos_${VERSION}_all.deb" dist/clearos.deb \
+            --target "$GITHUB_SHA" --title "clearOS $VERSION" --notes-file notities.md
