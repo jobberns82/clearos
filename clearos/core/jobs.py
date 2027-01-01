@@ -30,24 +30,25 @@ def start(key, title, work, quiet=False):
         current = _jobs.get(key)
         if current and current.state == "bezig":
             raise Fout(f"Er loopt al een taak: {current.title}", 409)
-        job = _jobs[key] = Job(key, title)
-
-    def runner():
-        try:
-            work(job)
-            job.state = "klaar"
-            if not quiet:
-                log.add("taak", title)
-        except Fout as fout:
-            job.state, job.error = "mislukt", str(fout)
-            log.error("taak", f"{title} mislukt: {fout}")
-        except Exception as fout:  # taak mag de dienst nooit omver trekken
-            job.state, job.error = "mislukt", f"Onverwachte fout: {fout}"
-            log.error("taak", f"{title} mislukt: {fout!r}")
-
-    job.thread = threading.Thread(target=runner, daemon=True)
-    job.thread.start()
+        job = Job(key, title)
+        job.thread = threading.Thread(target=_run, args=(job, work, quiet), daemon=True)
+        job.thread.start()
+        _jobs[key] = job
     return job
+
+
+def _run(job, work, quiet):
+    try:
+        work(job)
+        job.state = "klaar"
+        if not quiet:
+            log.add("taak", job.title)
+    except Fout as fout:
+        job.error, job.state = str(fout), "mislukt"  # eerst de reden: wie de stand leest, krijgt hem compleet
+        log.error("taak", f"{job.title} mislukt: {fout}")
+    except Exception as fout:  # taak mag de dienst nooit omver trekken
+        job.error, job.state = f"Onverwachte fout: {fout}", "mislukt"
+        log.error("taak", f"{job.title} mislukt: {fout!r}")
 
 
 def running(ignore=()):
@@ -62,6 +63,13 @@ def get(key):
 def busy(key):
     job = _jobs.get(key)
     return bool(job and job.state == "bezig")
+
+
+def view(key):
+    """De stand van een taak, of None. Vraag die op vóór de gegevens waar de taak aan werkt: is de taak dan klaar,
+    dan zijn de gegevens zeker van daarna. Andersom zou een pagina op een oude stand kunnen blijven staan."""
+    job = _jobs.get(key)
+    return job.view() if job else None
 
 
 def views():

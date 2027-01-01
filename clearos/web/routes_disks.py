@@ -8,18 +8,14 @@ from ..disks import info, ops, sleep, smart, usage
 
 @route("GET", "/api/disks")
 def disks(request):
+    job = jobs.view("schijf")
     found = info.disks()
     for disk in found:
         state = smart.read(disk["path"])
         disk["health"] = state.get("goed") if state.get("ondersteund") else None
         disk["temperature"] = state.get("temperatuur")
     return {"disks": found, "appdata": appdata.mountpoint() or "", "chosen": appdata.chosen(),
-            "available": appdata.available(), "smart": smart.installed(), "job": _job()}
-
-
-def _job():
-    job = jobs.get("schijf")
-    return job.view() if job else None
+            "available": appdata.available(), "smart": smart.installed(), "job": job}
 
 
 def _by_name(name):
@@ -31,6 +27,7 @@ def _by_name(name):
 
 @route("GET", r"/api/disks/([a-z0-9]+)")
 def detail(request):
+    job = jobs.view("schijf")
     disk = _by_name(request.args[0])
     # nooit meekijken (tijdelijk aankoppelen) terwijl er aan een schijf gewerkt wordt
     if not disk["system"] and not jobs.busy("schijf"):
@@ -38,7 +35,7 @@ def detail(request):
     for part in disk["parts"]:
         if part["fstype"] and not part["mounts"]:
             part["suggest"] = ops.suggest_mountpoint(part["label"], part["name"])[5:]
-    return {"disk": disk, "smart": smart.read(disk["path"], 60), "sleep": sleep.view(disk), "users": usage.users(disk["mounts"]), "job": _job()}
+    return {"disk": disk, "smart": smart.read(disk["path"], 60), "sleep": sleep.view(disk), "users": usage.users(disk["mounts"]), "job": job}
 
 
 @route("POST", "/api/disks/sleep")

@@ -1,4 +1,5 @@
 """Schijfbewerkingen met nagebootste uitvoer."""
+import threading
 import pytest
 from conftest import finish
 from clearos.core import jobs, run
@@ -204,3 +205,23 @@ def test_smart_maakt_slapende_schijf_niet_wakker(root):
     state = smart.read("/dev/sdb", 0)
     assert "-n" in seen[0] and "standby" in seen[0]
     assert state["slaapt"] is True and not state["ondersteund"]
+
+
+@pytest.mark.parametrize("path", ["/api/disks", "/api/disks/sdb"])
+def test_taak_wordt_gelezen_voor_de_schijf(root, monkeypatch, path):
+    """Wordt een taak klaar terwijl de schijf gelezen wordt, dan moet de pagina nog een keer kijken."""
+    from clearos.disks import info
+    from clearos.web import routes_disks
+    done = threading.Event()
+    job = jobs.start("schijf", "proef", lambda j: done.wait(10))
+    real = info.disks
+
+    def slow():
+        found = real()
+        done.set()
+        job.thread.join(10)
+        return found
+    monkeypatch.setattr(info, "disks", slow)
+    request = type("R", (), {"args": ["sdb"]})()
+    answer = routes_disks.disks(request) if path == "/api/disks" else routes_disks.detail(request)
+    assert answer["job"]["status"] == "bezig" and job.state == "klaar"

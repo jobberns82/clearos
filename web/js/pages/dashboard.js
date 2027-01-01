@@ -19,20 +19,13 @@ export default async function dashboard(page) {
   const problems = h("div", { class: "rows plain" }), fresh = h("div", { class: "rows plain" });
   const problemPanel = panel("Aandacht", problems), freshPanel = panel("Updates beschikbaar", fresh);
   problemPanel.hidden = freshPanel.hidden = true;
-  const tiles = h("div", { class: "tiles row" });
+  const tiles = h("div", { class: "favorites" });
   const favorites = panel("Vaakst gebruikt", tiles, h("a", { class: "btn sm", href: "#/apps" }, icon("apps"), "Alle apps"));
   const busiest = table("2fr 1fr 1fr 2fr", "minmax(0, 1fr) 72px 72px", ["App", "Processor", "Geheugen", wide("Aandeel")]);
   const usagePanel = panel("Meeste verbruik", busiest.el);
   const none = panel("Apps", h("div", { class: "wrap" }, h("span", { class: "grow soft" }, "Nog geen apps."), h("a", { class: "btn pri", href: "#/app" }, icon("plus"), "App toevoegen")));
   for (const part of [favorites, usagePanel, none]) part.hidden = true;
   page.append(top.el, h("div", { class: "grid3" }, cpu.el, memory.el, storage.el), problemPanel, freshPanel, favorites, usagePanel, none);
-  let favoriteApps = [];
-  // Eén rij tegels: zoveel apps als er kolommen passen.
-  function drawTiles() {
-    const columns = getComputedStyle(tiles).gridTemplateColumns.split(" ").length;
-    renew(tiles, favoriteApps.slice(0, columns), { key: (app) => app.name, make: (app) => tile(app) });
-  }
-  new ResizeObserver(drawTiles).observe(top.el);   // de breedte van de pagina; die hangt niet af van de tegels zelf
 
   async function draw() {
     const { live, storage: disks, apps, usage } = await api("/api/dashboard");
@@ -42,8 +35,7 @@ export default async function dashboard(page) {
     storage.update({ main: bytes(used), percent: total ? (100 * used) / total : null, text: `${bytes(total)} op ${plural(disks.length, "schijf", "schijven")}` });
     favorites.hidden = !apps.length;
     none.hidden = !!apps.length;
-    favoriteApps = apps;
-    drawTiles();
+    renew(tiles, apps, { key: (app) => app.name, make: (app) => tile(app) });
     usagePanel.hidden = !usage.length;
     const busy = usage.reduce((sum, app) => sum + app.cpu, 0) || 1;
     renew(busiest.rows, usage, { key: (app) => app.name, live: true, make: (app) => rowLink(`#/app/${app.name}`, named(picture(app), app.title),

@@ -362,7 +362,7 @@ def test_dashboard_houdt_een_rij_tegels(page):
     for width in (1600, 1000, 390, 1300, 700, 1600):
         page.set_viewport_size({"width": width, "height": 900})
         page.wait_for_timeout(300)
-        tops = page.eval_on_selector_all(".tile:not([hidden])", "els => [...new Set(els.map(e => e.offsetTop))]")
+        tops = page.eval_on_selector_all(".tile", "els => [...new Set(els.filter(e => e.offsetHeight).map(e => e.offsetTop))]")
         assert len(tops) == 1 and page.locator(".tile:visible").count() >= 3, (width, tops)
 
 

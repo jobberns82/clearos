@@ -9,7 +9,8 @@ from ..core.errors import Fout
 
 @route("GET", "/api/apps")
 def apps(request):
-    return {"apps": actions.overview(), "jobs": jobs.views(), "zoekt": jobs.busy("zoeken-apps"), "wacht": updates.waiting()}
+    state = {"jobs": jobs.views(), "zoekt": jobs.busy("zoeken-apps"), "wacht": updates.waiting()}
+    return {"apps": actions.overview(), **state}
 
 
 @route("POST", "/api/apps/order")

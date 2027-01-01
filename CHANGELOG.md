@@ -4,6 +4,7 @@
 Opgeschoond: geen vaste wachttijden en omwegen meer.
 - Schijven en Bestanden tonen een taak meteen en volgen hem tot hij klaar is. Voorheen zat daar een vaste wachttijd tussen.
 - Een tweede mislukte bestandstaak na elkaar wordt ook gemeld.
+- Wordt een taak klaar terwijl de pagina net ververst, dan blijft er geen oude stand meer staan.
 - Knoppen, vensters, het slepen van apps en de rij apps op het dashboard werken zonder wachttijden.
 - Uitgesteld afsluiten is verwijderd.
 

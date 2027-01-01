@@ -32,7 +32,7 @@ def dashboard(request):
     found, usage = actions.overview(), monitor.app_usage()
     busiest = sorted((a for a in found if a["name"] in usage), key=lambda a: (-usage[a["name"]]["cpu"], -usage[a["name"]]["mem"]))
     return {"live": monitor.brief(), "storage": metrics.storage(warnings.mounts(warnings.disks())),
-            "apps": sorted(found, key=lambda a: -a["opened"])[:24],
+            "apps": sorted(found, key=lambda a: -a["opened"])[:12],
             "usage": [{**{k: a[k] for k in ("name", "title", "logo")}, **usage[a["name"]]} for a in busiest[:5]]}
 
 
@@ -118,10 +118,11 @@ def change_user(request):
 
 @route("GET", "/api/shares")
 def list_shares(request):
+    job = jobs.view("apt")
     samba = shares.installed()
     return {"installed": samba, "visible": shares.visible(), "appdata": shares.appdata_path(), "shares": shares.listing(), "users": [u["name"] for u in users.listing()],
             "samba": shares.samba_users() if samba else [], "host": socket.gethostname(),
-            "job": jobs.get("apt").view() if jobs.get("apt") else None}
+            "job": job}
 
 
 @route("POST", "/api/shares/inspect")
@@ -177,8 +178,8 @@ def delete_files(request):
 
 @route("GET", "/api/updates")
 def updates(request):
-    job = jobs.get("apt")
-    return {"clearos": selfupdate.state(0 if request.query.get("fresh") else 3600), "system": packages.upgradable(), "job": job.view() if job else None}
+    job = jobs.view("apt")
+    return {"clearos": selfupdate.state(0 if request.query.get("fresh") else 3600), "system": packages.upgradable(), "job": job}
 
 
 @route("POST", "/api/updates/clearos")
