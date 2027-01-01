@@ -32,7 +32,7 @@ export default async function dashboard(page) {
     const columns = getComputedStyle(tiles).gridTemplateColumns.split(" ").length;
     renew(tiles, favoriteApps.slice(0, columns), { key: (app) => app.name, make: (app) => tile(app) });
   }
-  new ResizeObserver(drawTiles).observe(tiles);
+  new ResizeObserver(drawTiles).observe(top.el);   // de breedte van de pagina; die hangt niet af van de tegels zelf
 
   async function draw() {
     const { live, storage: disks, apps, usage } = await api("/api/dashboard");
