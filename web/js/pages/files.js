@@ -85,6 +85,7 @@ export default async function files(page, [start]) {
     // Alleen verversen als een taak net afgelopen is; anders raak je steeds je selectie kwijt.
     if (now === "klaar" || now === "mislukt") await draw();
   }
+  bar();   // zonder selectie zijn de knoppen meteen uit
   await draw();
   await poll();
   every(page, 1500, poll);

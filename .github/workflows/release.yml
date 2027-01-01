@@ -15,17 +15,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml cryptography pytest playwright
-      - run: playwright install --with-deps chromium firefox webkit
+      - run: pip install pyyaml cryptography pytest
       - run: docker compose version
-      - run: pytest -q
-        env:
-          CLEAROS_BROWSERS: chromium firefox webkit
+      - run: pytest -q tests/unit
       - run: ./bouw.sh
       - uses: actions/upload-artifact@v4
         with:
           name: pakket
           path: dist/*.deb
+
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml cryptography pytest playwright
+      - run: playwright install --with-deps ${{ matrix.browser }}
+      - run: pytest -q tests/browser
+        env:
+          CLEAROS_BROWSERS: ${{ matrix.browser }}
 
   echt:
     runs-on: ubuntu-24.04
@@ -82,7 +96,7 @@ jobs:
 
   release:
     runs-on: ubuntu-24.04
-    needs: [test, echt, debian]
+    needs: [test, browser, echt, debian]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write

@@ -26,7 +26,12 @@ export default async function dashboard(page) {
   const none = panel("Apps", h("div", { class: "wrap" }, h("span", { class: "grow soft" }, "Nog geen apps."), h("a", { class: "btn pri", href: "#/app" }, icon("plus"), "App toevoegen")));
   for (const part of [favorites, usagePanel, none]) part.hidden = true;
   page.append(top.el, h("div", { class: "grid3" }, cpu.el, memory.el, storage.el), problemPanel, freshPanel, favorites, usagePanel, none);
-  new ResizeObserver(() => oneRow(tiles)).observe(tiles);
+  let width = 0;
+  new ResizeObserver(([{ contentRect }]) => {   // alleen de breedte telt: het wegvallen van tegels verandert de hoogte
+    if (contentRect.width === width) return;
+    width = contentRect.width;
+    requestAnimationFrame(() => oneRow(tiles));
+  }).observe(tiles);
 
   async function draw() {
     const { live, storage: disks, apps, usage } = await api("/api/dashboard");

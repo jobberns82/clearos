@@ -459,6 +459,7 @@ def test_shares_maken(page, monkeypatch):
     page.click("dialog[open] .tr:has-text('mnt')")
     page.click("dialog[open] .tr:has-text('Media')")
     page.click("button:has-text('Kies deze map')")
+    page.wait_for_selector("dialog[open] .note:has-text('Eigenaar')")
     page.select_option("select[aria-label='Toegang voor job']", "write")
     page.click("dialog[open] button:has-text('Opslaan')")
     page.wait_for_selector("main .tr:has-text('/mnt/Media')")

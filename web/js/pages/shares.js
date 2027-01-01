@@ -9,7 +9,7 @@ const access = (s) => [...s.write.map((u) => `${u}: schrijven`), ...s.read.map((
 
 export default async function shares(page) {
   let data = null;
-  const add = button("Share", () => editShare(data, null, draw), { kind: "pri", symbol: "plus" });
+  const add = button("Share", () => editShare(data, null, draw), { kind: "pri", symbol: "plus", disabled: true });   // tot de gegevens er zijn
   const notes = h("div", { class: "notes" });
   const list = table("1fr 2fr 2fr 66px", "minmax(0, 1fr) 66px", ["Naam", wide("Map"), wide("Toegang"), ""]);
   const top = head("Shares", "\u00a0", add);
@@ -45,7 +45,7 @@ function rights(data, share, changed = () => {}) {
 function editShare(data, share, done) {
   const name = h("input", { value: share?.name || "", readOnly: !!share, autocomplete: "off" });
   const path = h("input", { value: share?.path || "", placeholder: "/mnt/Media", "aria-label": "Map", autocomplete: "off", onchange: () => check() });
-  const own = h("input", { type: "checkbox", checked: true }), info = h("div");
+  const own = h("input", { type: "checkbox", checked: true }), info = h("div", { class: "reserved" });
   const access = rights(data, share, () => check());
   const choose = (folder) => { path.value = folder; if (!name.value) name.value = folder.split("/").pop(); check(); };
   async function check() {
