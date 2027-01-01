@@ -438,6 +438,19 @@ def test_zoeken_in_het_menu(page):
     page.wait_for_selector("text=Geen processen gevonden")
 
 
+def test_zoektekst_blijft_niet_staan_op_de_volgende_pagina(page):
+    """Ook niet als er getypt wordt terwijl de lijst met apps nog binnenkomt."""
+    store_app("sonarr", "services:\n  web:\n    image: nginx\n")
+    page.add_init_script("""const real = window.fetch;
+        window.fetch = async (url, options) => { if (url === "/api/apps") await new Promise((r) => setTimeout(r, 800)); return real(url, options); };""")
+    sign_in(page)
+    page.locator(".search input").press_sequentially("son", delay=60)
+    page.wait_for_selector(".tile:only-child")
+    page.click("nav a[href='#/monitor']")
+    page.wait_for_selector("h1:text-is('Monitor')")
+    assert page.input_value(".search input") == ""
+
+
 def test_vak_van_de_server(page):
     sign_in(page)
     box = page.locator(".server")
@@ -689,10 +702,10 @@ def test_kleurthema_kiezen_en_onthouden(page):
             page.locator(".swatches button").nth(i).click()
             seen.add(page.evaluate(accent))
     assert count == 8 and len(seen) == 16                            # elk thema heeft eigen kleuren in licht en donker
-    chosen, mark = page.evaluate(accent), "getComputedStyle(document.querySelector('.mark')).backgroundColor"
+    chosen, mark = page.evaluate(accent), "getComputedStyle(document.querySelector('.brand svg')).fill"
     page.reload()
     page.wait_for_selector(".swatches [aria-pressed=true]:has-text('Oranje')")
-    assert page.evaluate(accent) == chosen and page.evaluate(mark) == "rgb(255, 130, 1)"      # het logo kleurt mee
+    assert page.evaluate(accent) == chosen and page.evaluate(mark) == "rgb(255, 159, 61)"      # het logo kleurt mee
 
 
 def test_geen_schadelijke_tekst_in_de_pagina(page):

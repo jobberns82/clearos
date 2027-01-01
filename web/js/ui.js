@@ -5,7 +5,7 @@ import { api } from "./api.js";
 
 // --- Opmaak ---
 
-export const brand = () => h("div", { class: "brand" }, h("span", { class: "mark" }, icon("drop")), h("span", {}, h("span", { class: "thin" }, "clear"), "OS"));
+export const brand = () => h("div", { class: "brand" }, icon("drop"), h("span", {}, h("span", { class: "thin" }, "clear"), "OS"));
 export const backLink = (href, label) => h("a", { class: "btn", href }, icon("left"), label);
 
 // Kop van een pagina. De titel en ondertitel zijn later te wijzigen.

@@ -80,8 +80,8 @@ export default async function apps(page, _rest, { search, refreshStatus }) {
     else if (!data.apps.some((a) => a.update)) toast("Alle apps zijn actueel");
   }
 
+  search.watch(() => { if (data && !dragging()) paint(); });   // vóór het ophalen: wie dan al typt, zoekt gewoon door
   await draw();
-  search.watch(() => { if (data && !dragging()) paint(); });
   every(page, 2500, draw);
   searched({ open: true }).catch(() => { /* de knop meldt fouten, dit gebeurt vanzelf */ });
 }

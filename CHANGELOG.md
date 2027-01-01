@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.9.5
+- Nieuw logo: de druppel met glans, zonder vierkantje erachter. Hij kleurt mee met het thema.
+- Ook het icoon in het browsertabblad en van de webapp is een losse druppel. Het icoon voor iPhone en iPad heeft een licht petroleum achtergrond.
+- De tegels van apps zijn vierkant. Op de telefoon staan er drie naast elkaar.
+- Wie snel zocht terwijl de lijst met apps nog laadde, hield de zoektekst op de volgende pagina. Die leek dan leeg. Dat is opgelost.
+
 ## 0.9.4
 - Een app toont zijn stand met alleen een bolletje voor de naam: groen is aan, oranje is deels aan, grijs is uit. Het logo van een app die uit staat is gedimd.
 - Een update is te zien aan een blauw pijltje linksboven, in plaats van een tweede bolletje.

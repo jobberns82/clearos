@@ -1,9 +1,9 @@
 /* Het raam: merk, kopregel, zijbalk en hoofdvlak. Daarnaast inloggen en de eerste start. */
 .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; background: var(--shell); }
-.brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px; font-size: 23px; font-weight: 600; letter-spacing: -.01em; }
+.brand { display: flex; align-items: center; padding: 20px 20px 16px; font-size: 23px; font-weight: 600; letter-spacing: -.01em; }
 .brand .thin { font-weight: 350; }
-.mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--p); }
-.mark svg { width: 28px; height: 28px; fill: #fff; stroke: none; }
+.brand svg { width: 44px; height: 44px; fill: var(--p); fill-rule: evenodd; stroke: none; }
+[data-mode=dark] .brand svg { fill: var(--p-hi); }
 .top { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 20px 24px 16px 0; }
 .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: var(--ink2); white-space: nowrap; }
 .crumbs b { color: var(--ink); font-weight: 500; }
@@ -42,7 +42,7 @@
 .login { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px 0; }
 .login .panel { width: min(360px, 90vw); }
 .login.setup .panel { width: min(520px, 94vw); }
-.login .brand { justify-content: center; padding: 0 0 16px; }
+.login .brand { justify-content: center; padding: 0 9px 16px 0; }   /* 9px: de lege rand links in het logo, zo staat het zichtbaar in het midden */
 .login .under { display: flex; align-items: center; gap: 10px; color: var(--ink3); }
 
 @media (min-width: 861px) {
