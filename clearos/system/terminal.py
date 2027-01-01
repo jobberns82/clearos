@@ -112,7 +112,7 @@ def serve(handler, user, container):
             if b"\r" in typed or len(typed) > 512:
                 break
         try:
-            auth.checked(user, typed.split(b"\r")[0].decode(errors="replace"), handler.client_address[0])
+            auth.checked(user, typed.split(b"\r")[0].decode(errors="replace"), handler.client_address[0].removeprefix("::ffff:"))
         except Fout as error:
             say(f"\r\n{error}\r\n")
             sock.sendall(frame(b"", 8))

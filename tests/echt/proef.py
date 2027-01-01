@@ -110,7 +110,9 @@ def schijf():
     panel.call("/api/disks/mount", {"device": part["path"], "name": "Proef 1"})
     panel.wait("schijf")
     assert (place / "bestand.txt").read_text() == "blijft staan" and (place / "bestand.txt").stat().st_uid == 4321
-    sh("findmnt", "--verify")
+    line = next(row for row in Path("/etc/fstab").read_text().splitlines() if "Proef" in row)
+    Path("/tmp/regel").write_text(line + "\n")                        # alleen de eigen regel: die van GitHub heeft zelf fouten
+    sh("findmnt", "--verify", "--tab-file", "/tmp/regel")
     sh("systemctl", "daemon-reload")
     panel.call("/api/disks/format", {"device": disk["path"], "code": code, "data": True}, expect=400)  # aangekoppeld
 

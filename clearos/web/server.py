@@ -30,7 +30,7 @@ class Request:
     def __init__(self, handler, groups, query, body):
         self.handler, self.args, self.query, self.body = handler, groups, query, body
         self.user = auth.user(handler.token())
-        self.address = handler.client_address[0]
+        self.address = handler.client_address[0].removeprefix("::ffff:")  # een gewoon IPv4-adres
         self.cookie = None
 
     def get(self, key, default=None):

@@ -191,20 +191,21 @@ export const missing = (text, what, done) => h("div", { class: "note" }, h("div"
   textButton("Installeren", () => attempt(async () => { await api("/api/install", { what }); done?.(); }, "Installeren gestart"))));
 
 export function pickFolder(start, choose) {
-  let path = start?.startsWith("/") ? start : "/";
+  let path = start?.startsWith("/") ? start : "/", loading = null;
   const where = h("div", { class: "soft" }, path), list = table("minmax(0, 1fr)", "minmax(0, 1fr)");
-  const line = (symbol, text, go) => h("button", { type: "button", class: "tr", style: "width:100%;text-align:left", onclick: go }, h("span", { class: "name" }, icon(symbol), text));
+  const go = (next) => { loading = open(next); };
+  const line = (symbol, text, next) => h("button", { type: "button", class: "tr", style: "width:100%;text-align:left", onclick: () => go(next) }, h("span", { class: "name" }, icon(symbol), text));
   async function open(next) {
     try {
       const data = await api(`/api/files?path=${encodeURIComponent(next)}`);
       path = data.path;
       where.textContent = path;
-      fill(list.rows, path === "/" ? null : line("up", "Map omhoog", () => open(path.slice(0, path.lastIndexOf("/")) || "/")),
-        data.entries.filter((e) => e.dir).map((e) => line("folder", e.name, () => open(`${path === "/" ? "" : path}/${e.name}`))));
-    } catch (error) { if (next === "/") toast(error.message, "error"); else open("/"); }   // een pad dat niet bestaat: begin bovenaan
+      fill(list.rows, path === "/" ? null : line("up", "Map omhoog", path.slice(0, path.lastIndexOf("/")) || "/"),
+        data.entries.filter((e) => e.dir).map((e) => line("folder", e.name, `${path === "/" ? "" : path}/${e.name}`)));
+    } catch (error) { if (next === "/") toast(error.message, "error"); else await open("/"); }   // een pad dat niet bestaat: begin bovenaan
   }
   dialog("Kies een map", h("div", { class: "stack" }, where, h("div", { class: "scroll" }, list.el)), (close) => [
     button("Annuleren", close),
-    button("Kies deze map", () => { if (path === "/") return toast("Open eerst een map"); close(); choose(path); }, { kind: "pri" })]);
-  open(path);
+    button("Kies deze map", async () => { await loading; if (path === "/") return toast("Open eerst een map"); close(); choose(path); }, { kind: "pri" })]);   // wacht op de map die net is aangeklikt
+  go(path);
 }
