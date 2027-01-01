@@ -1,17 +1,22 @@
 // Tegel van een app, en het verslepen ervan.
 import { h } from "../dom.js";
 import { icon } from "../icons.js";
-import { address, appState, countOpened, picture } from "./app-actions.js";
+import { address, countOpened, picture } from "./app-actions.js";
+
+const STATES = { aan: ["ok", "Aan"], deels: ["warn", "Deels aan"], uit: ["", "Uit"] };
+
+// Een teken zonder woord: de betekenis staat erbij als je het aanwijst en voor wie de pagina laat voorlezen.
+const sign = (kind, text, content) => h("span", { class: kind, role: "img", title: text, "aria-label": text }, content);
 
 // Klik opent de app. Een app zonder adres opent zijn eigen pagina. Met edit staat het potlood erbij.
 export function tile(app, { edit = false } = {}) {
-  const link = address(app), title = `${app.title} ${link ? "openen" : "bewerken"}`;
-  return h("div", { class: "tile", "data-app": app.name },
-    h("a", { class: "open", href: link || `#/app/${app.name}`, target: link ? "_blank" : null, rel: "noopener", draggable: "false", title, "aria-label": title,
-      onclick: link ? () => countOpened(app) : null }),
-    app.update ? h("span", { class: "fresh", title: "Update beschikbaar" }) : null,
-    edit ? h("a", { class: "ib", href: `#/app/${app.name}`, title: "Bewerken", "aria-label": `${app.title} bewerken`, draggable: "false" }, icon("edit")) : null,
-    picture(app), h("b", { class: "cut" }, app.title), appState(app));
+  const link = address(app), [kind, text] = STATES[app.state];
+  return h("div", { class: `tile ${app.state}`, "data-app": app.name },
+    h("a", { class: "open", href: link || `#/app/${app.name}`, target: link ? "_blank" : null, rel: "noopener", draggable: "false", title: `${app.title} ${link ? "openen" : "bewerken"}`,
+      onclick: link ? () => countOpened(app) : null },
+      picture(app), h("span", { class: "title" }, sign(`dot ${kind}`, text), h("b", { class: "cut" }, app.title)),
+      app.update ? sign("fresh", "Update beschikbaar", icon("up")) : null),
+    edit ? h("a", { class: "ib", href: `#/app/${app.name}`, title: "Bewerken", "aria-label": `${app.title} bewerken`, draggable: "false" }, icon("edit")) : null);
 }
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");

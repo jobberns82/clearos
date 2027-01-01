@@ -6,7 +6,6 @@ import { connect } from "../console.js";
 
 export const picture = (app) => (app.logo ? h("img", { class: "av", src: `/api/apps/${app.name}/logo?v=${app.logo}`, alt: "", draggable: "false" }) : avatar(app.name, app.title || app.name));
 export const address = (app) => app.url || (app.port ? `http://${location.hostname.includes(":") ? `[${location.hostname}]` : location.hostname}:${app.port}` : "");
-export const appState = (app) => ({ aan: state("ok", "Aan"), deels: state("warn", "Deels aan"), uit: state("", "Uit") })[app.state];
 
 // Telt mee voor "Vaakst gebruikt". Mislukt dat, dan opent de app gewoon.
 export const countOpened = (app) => { api(`/api/apps/${app.name}/opened`, {}).catch(() => { /* niet belangrijk */ }); };

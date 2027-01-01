@@ -181,6 +181,33 @@ def test_potlood_alleen_bij_aanwijzen(page):
     shown.to_have_css("opacity", "1")
 
 
+def test_tegel_toont_de_stand_met_een_teken(page):
+    store_app("demo", "services:\n  demo:\n    image: traefik/whoami\n    ports: ['8080:80']\n")
+    sign_in(page)
+    found = {"state": "aan", "update": True}
+
+    def answer(route):
+        data = route.fetch().json()
+        data["apps"] = [{**app, **found} for app in data["apps"]]
+        route.fulfill(json=data)
+    page.route("**/api/apps", answer)
+    page.goto(page.base + "#/apps")
+    shown = lambda: page.eval_on_selector_all(".tile [role=img]", "els => els.map(e => e.title)")
+    for state, text in (("aan", "Aan"), ("deels", "Deels aan"), ("uit", "Uit")):
+        for update in (True, False):
+            found.update(state=state, update=update)
+            page.reload()
+            page.wait_for_selector(".tile")
+            assert shown() == ([text, "Update beschikbaar"] if update else [text])
+            assert page.inner_text(".tile .title").strip() == "demo"   # geen dubbel woord
+    found.update(state="aan", update=True)
+    page.reload()
+    for spot in (".tile .dot", ".tile .fresh", ".tile b"):   # overal op de tegel opent de app
+        with page.expect_popup():
+            page.click(spot)
+    page.unroute_all(behavior="wait")
+
+
 def test_tegels_slepen(page):
     sign_in(page)
     for name in ("een", "twee", "drie"):

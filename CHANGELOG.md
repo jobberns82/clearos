@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.9.4
+- Een app toont zijn stand met alleen een bolletje voor de naam: groen is aan, oranje is deels aan, grijs is uit. Het logo van een app die uit staat is gedimd.
+- Een update is te zien aan een blauw pijltje linksboven, in plaats van een tweede bolletje.
+
 ## 0.9.3
 - Het potloodje op een app verschijnt pas als je de app aanwijst. Op een aanraakscherm blijft het altijd zichtbaar.
 
