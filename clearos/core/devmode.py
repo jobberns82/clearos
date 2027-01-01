@@ -1,6 +1,5 @@
 """Ontwikkelmodus: nagebootste docker-, schijf- en systeemcommando's."""
 import json
-import time
 from . import paths, run
 
 GB = 1000**3
@@ -78,8 +77,6 @@ class Fake(run.Runner):
                 for p in d.get("children") or []:
                     if any(m and str(paths.p(m)) == args[1] for m in p["mountpoints"]):
                         p["mountpoints"] = [None]
-        if name == "shutdown":
-            self.plan(args[-1])
         if name == "systemd-escape":
             return run.Result(0, args[-1].strip("/").replace("/", "-") + ".mount\n")
         if name == "smartctl":
@@ -90,15 +87,6 @@ class Fake(run.Runner):
         if name == "docker":
             return self.docker(args)
         return run.Result(0, "")
-
-    def plan(self, when):
-        """Gepland afsluiten, vastgelegd zoals systemd dat doet."""
-        file = paths.p("/run/systemd/shutdown/scheduled")
-        file.parent.mkdir(parents=True, exist_ok=True)
-        if when == "-c":
-            file.unlink(missing_ok=True)
-        else:
-            file.write_text(f"USEC={int((time.time() + 60 * int(when)) * 1e6)}\nWARN_WALL=1\nMODE=poweroff\n")
 
     def docker(self, args):
         if args[1:3] == ["image", "ls"]:

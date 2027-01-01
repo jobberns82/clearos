@@ -140,7 +140,7 @@ def give(request):
         try:
             changed = rights.give(real, item["uid"], item["gid"])
         except OSError as error:
-            raise Fout(f"De eigenaar van {wanted} kon niet worden aangepast ({error.strerror}). Dat kan alleen op een schijf met een Linux-bestandssysteem, zoals ext4.")
+            raise Fout(f"De eigenaar van {wanted} kon niet worden aangepast ({error.strerror}). Dat kan alleen op een schijf met een Linux-bestandssysteem, zoals ext4.") from None
         if rights.blocked(item):
             raise Fout(f"De eigenaar van {wanted} is aangepast, maar de map is alleen-lezen. Geef de eigenaar schrijfrechten op de map.")
         job.line(f"{changed} onderdelen aangepast")

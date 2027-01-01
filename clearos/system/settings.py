@@ -1,13 +1,8 @@
 """Servernaam, tijdzone, eigen wachtwoord, herstarten en afsluiten."""
-import re
 import socket
-import time
 from . import auth, packages, users
 from ..core import log, paths, run, store, validate
 from ..core.errors import Fout
-
-DELAYS = (15, 30, 60, 120, 240)                # minuten
-PLANNED = "/run/systemd/shutdown/scheduled"    # hier legt systemd zelf een gepland afsluiten vast
 
 
 def timezones():
@@ -59,26 +54,3 @@ def power(what):
     verb, text = commands[what]
     log.add("instellingen", text)
     run.must(["systemctl", "--no-block", verb], "Dit lukte niet")
-
-
-def plan_shutdown(minutes):
-    """Later afsluiten, met de planning van systemd zelf. Die loopt door als clearOS herstart."""
-    if minutes not in DELAYS:
-        raise Fout("Kies een van de vaste tijden")
-    run.must(["shutdown", "-P", f"+{minutes}"], "Afsluiten plannen lukte niet")
-    log.add("instellingen", f"Afsluiten gepland over {minutes} minuten")
-
-
-def cancel_shutdown():
-    run.must(["shutdown", "-c"], "Annuleren lukte niet")
-    log.add("instellingen", "Gepland afsluiten geannuleerd")
-
-
-def planned_shutdown():
-    """Tijdstip (seconden) waarop de server afsluit, of None."""
-    try:
-        match = re.search(r"^USEC=(\d+)$", paths.p(PLANNED).read_text(), re.M)
-    except OSError:
-        return None
-    moment = int(match[1]) / 1e6 if match else 0
-    return moment if moment > time.time() else None

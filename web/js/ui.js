@@ -48,15 +48,23 @@ export const named = (picture, text) => h("span", { class: "name" }, picture, h(
 // --- Knoppen ---
 
 // Een knop met een trage actie toont "Bezig…" en is dan uitgeschakeld, zodat je niet twee keer klikt.
-export function button(label, onclick, { kind = "", symbol, ...extra } = {}) {
-  const face = () => [symbol ? icon(symbol) : null, label];
+// Met update({ label, disabled }) verandert de knop zelf; loopt er nog een actie, dan geldt dat zodra die klaar is.
+export function button(label, onclick, { kind = "", symbol, disabled = false, ...extra } = {}) {
+  let running = false, shown = false;
   const el = h("button", { type: "button", class: `btn ${kind}`, ...extra, onclick: async (event) => {
-    if (el.disabled) return;
-    el.disabled = true;
-    const slow = setTimeout(() => { el.style.minWidth = `${el.offsetWidth}px`; fill(el, "Bezig…"); }, 150);   // een snelle actie hoeft niet te knipperen
+    if (running) return;
+    running = true;
+    draw();
+    const slow = setTimeout(() => { shown = true; el.style.minWidth = `${el.offsetWidth}px`; draw(); }, 150);   // een snelle actie hoeft niet te knipperen
     try { await onclick(event); }
-    finally { clearTimeout(slow); el.style.minWidth = ""; el.disabled = false; fill(el, face()); }
-  } }, face());
+    finally { clearTimeout(slow); running = shown = false; el.style.minWidth = ""; draw(); }
+  } });
+  function draw() {
+    el.disabled = running || disabled;
+    fill(el, shown ? "Bezig…" : [symbol ? icon(symbol) : null, label]);
+  }
+  el.update = (next) => { label = next.label ?? label; disabled = next.disabled ?? disabled; draw(); };
+  draw();
   return el;
 }
 export const iconButton = (symbol, label, onclick, extra = {}) =>
@@ -107,7 +115,8 @@ addEventListener("keydown", () => { pressed = null; }, true);
 // buttons: functie die met close de knoppen onderaan maakt. Zonder knoppen sluit het kruisje.
 export function dialog(title, content, buttons, { big = false } = {}) {
   const close = () => el.close();
-  const el = h("dialog", { class: big ? "wide" : null, "aria-label": title, onclose: () => setTimeout(() => el.remove(), 300) },
+  const remove = async () => { await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)); el.remove(); };   // na het uitfaden
+  const el = h("dialog", { class: big ? "wide" : null, "aria-label": title, onclose: remove },
     h("div", { class: "title" }, h("h2", {}, title), iconButton("close", "Sluiten", close)), content,
     buttons ? h("div", { class: "end" }, buttons(close)) : null);
   // Een klik naast het venster sluit het, maar alleen als het indrukken daar ook begon (niet na het selecteren van tekst).

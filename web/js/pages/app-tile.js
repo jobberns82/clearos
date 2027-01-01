@@ -20,13 +20,12 @@ const SETTLE = { duration: 260, easing: "cubic-bezier(.2, .9, .3, 1)" };
 // Volgorde slepen: met de muis na een kleine beweging, met een vinger na even vasthouden. De tegel volgt de aanwijzer
 // precies vanaf de plek waar je hem pakt; de andere schuiven opzij vanaf waar ze op dat moment staan.
 export function sortable(grid, done) {
-  let held = null, grab = null, start = null, pointer = null, timer = 0, moving = false, before = "";
+  let held = null, grab = null, start = null, pointer = null, timer = 0, moving = false, dragged = false, before = "";
   const order = () => [...grid.children].map((el) => el.dataset.app);
   const stopScroll = (e) => e.preventDefault();
-  const noClick = (e) => { e.preventDefault(); e.stopPropagation(); };
 
   function begin() {
-    moving = true;
+    moving = dragged = true;
     before = order().join();
     const box = held.getBoundingClientRect();
     grab = [start[0] - box.left, start[1] - box.top];
@@ -82,11 +81,12 @@ export function sortable(grid, done) {
     el.style.transform = "";
     el.classList.remove("held");
     if (!still.matches) el.animate([{ transform: from }, { transform: "none" }], SETTLE);
-    addEventListener("click", noClick, { capture: true, once: true });
-    setTimeout(() => removeEventListener("click", noClick, true), 50);
     if (order().join() !== before) done(order());
   }
+  // De klik die op het loslaten volgt, hoort bij het slepen en opent dus niets. Een klik met het toetsenbord heeft detail 0.
+  grid.addEventListener("click", (e) => { if (dragged && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
   grid.addEventListener("pointerdown", (e) => {
+    dragged = false;
     if (e.button || held || e.target.closest(".ib")) return;
     held = e.target.closest(".tile");
     if (!held) return;

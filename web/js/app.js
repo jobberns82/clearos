@@ -3,7 +3,7 @@ import { h, fill, every } from "./dom.js";
 import { icon } from "./icons.js";
 import { alive, api, dropReads } from "./api.js";
 import { clock, since } from "./format.js";
-import { attempt, brand, button, dialog, modeChoice } from "./ui.js";
+import { attempt, brand, modeChoice } from "./ui.js";
 import { restart, shutdown } from "./power.js";
 import dashboard from "./pages/dashboard.js";
 import monitor from "./pages/monitor.js";
@@ -77,32 +77,13 @@ function createSearch() {
 
 // Vak linksonder met de server: hoe lang hij aan staat en, na een klik, afsluiten en herstarten.
 function serverBox(host) {
-  const uptime = h("small", {}, "\u00a0"), power = h("div", { class: "power" });
-  const box = h("details", { class: "server" }, h("summary", { "aria-label": `${host}: afsluiten en herstarten` }, h("span", {}, h("b", {}, host), uptime), icon("chevron")), power);
-  const item = (symbol, label, title, run) => h("button", { type: "button", title, onclick: () => { box.open = false; run(); } }, icon(symbol), label);
+  const uptime = h("small", {}, "\u00a0");
+  const item = (symbol, label, run) => h("button", { type: "button", onclick: () => { box.open = false; run(); } }, icon(symbol), label);
+  const box = h("details", { class: "server" }, h("summary", { "aria-label": `${host}: afsluiten en herstarten` }, h("span", {}, h("b", {}, host), uptime), icon("chevron")),
+    h("div", { class: "power" }, item("power", "Afsluiten", shutdown), item("restart", "Herstarten", restart)));
   box.addEventListener("toggle", () => { if (box.open) box.scrollIntoView({ block: "nearest" }); });
   addEventListener("pointerdown", (e) => { if (box.open && !box.contains(e.target)) box.open = false; });
-  return {
-    el: box,
-    update({ uptime: seconds, shutdown: planned }, refresh) {
-      uptime.textContent = planned ? `Sluit af om ${clock(new Date(planned * 1000))}` : `${since(seconds)} aan`;
-      fill(power,
-        planned ? item("close", "Annuleer", "Gepland afsluiten annuleren", () => attempt(async () => { await api("/api/power", { what: "cancel" }); await refresh(); }, "Afsluiten geannuleerd")) : null,
-        item("power", "Afsluiten", "Server afsluiten", shutdown),
-        item("clock", "Later", "Uitgesteld afsluiten", () => later(refresh)),
-        item("restart", "Herstarten", "Server herstarten", restart));
-    },
-  };
-}
-function later(refresh) {
-  const delay = h("select", { "aria-label": "Afsluiten over" }, [[15, "15 minuten"], [30, "30 minuten"], [60, "1 uur"], [120, "2 uur"], [240, "4 uur"]]
-    .map(([value, text]) => h("option", { value, selected: value === 60 }, text)));
-  dialog("Uitgesteld afsluiten", h("div", { class: "stack" }, h("div", { class: "soft" }, "Alle apps en shares zijn daarna niet meer bereikbaar."),
-    h("label", { class: "field" }, h("span", {}, "Afsluiten over"), delay)), (close) => [
-    button("Annuleren", close),
-    button("Inplannen", async () => {
-      if (await attempt(async () => { await api("/api/power", { what: "later", minutes: Number(delay.value) }); await refresh(); }, "Afsluiten gepland")) close();
-    }, { kind: "pri" })]);
+  return { el: box, uptime: (seconds) => { uptime.textContent = `${since(seconds)} aan`; } };
 }
 
 // Eén gemiste controle zegt nog niets; bij de tweede verschijnt de melding, met de tijd van de laatste gegevens.
@@ -141,7 +122,7 @@ function shell(session) {
 
   async function status() {
     const data = await api("/api/status");
-    server.update(data, status);
+    server.uptime(data.uptime);
     const count = { apps: data.apps, updates: (data.update ? 1 : 0) + (data.system ? 1 : 0) };
     for (const [id, value] of Object.entries(count)) { counts[id].textContent = value; counts[id].hidden = !value; }
     fill(warnings, data.warnings.map((w) => h("a", { class: "note warn line", href: w.link }, h("span", { class: "grow" }, w.tekst), h("span", { class: "link" }, "Bekijken"))));

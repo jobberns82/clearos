@@ -204,19 +204,6 @@ def test_backup_downloaden_en_herstarten(web, root):
     assert web("POST", "/api/power", {"what": "rm"}, cookie=cookie)[0] == 400
 
 
-def test_later_afsluiten_en_annuleren(web, root):
-    import time
-    cookie = sign_in(web)
-    planned = lambda: json.loads(web("GET", "/api/status", cookie=cookie)[2])["shutdown"]
-    assert planned() is None
-    for wrong in (0, 7, "60", None):
-        assert web("POST", "/api/power", {"what": "later", "minutes": wrong}, cookie=cookie)[0] == 400
-    assert web("POST", "/api/power", {"what": "later", "minutes": 60}, cookie=cookie)[0] == 200
-    assert ["shutdown", "-P", "+60"] in root.fake.calls and abs(planned() - time.time() - 3600) < 30
-    assert web("POST", "/api/power", {"what": "cancel"}, cookie=cookie)[0] == 200
-    assert ["shutdown", "-c"] in root.fake.calls and planned() is None
-
-
 def test_status_wacht_niet_op_apt(web, monkeypatch):
     from clearos.apps import store
     from clearos.system import packages

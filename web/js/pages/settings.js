@@ -71,7 +71,7 @@ const images = () => attempt(async () => {
 const backup = () => dialog("Back-up maken", h("div", { class: "stack" },
   h("div", { class: "soft" }, "Apps, shares, gebruikers en instellingen in één bestand. De appdata zit er niet in."),
   h("div", {}, "Het bestand bevat wachtwoorden uit je composes. Bewaar het veilig.")), (close) => [button("Annuleren", close),
-  h("a", { class: "btn pri", href: "/api/backup", download: "", onclick: () => setTimeout(close) }, icon("download"), "Downloaden")]);
+  h("a", { class: "btn pri", href: "/api/backup", download: "", onclick: close }, icon("download"), "Downloaden")]);
 
 // Kies een back-upbestand en zet terug wat nog niet bestaat.
 function restore() {

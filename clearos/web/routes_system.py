@@ -42,7 +42,7 @@ def status(request):
     new = selfupdate.state()["new"]
     return {"warnings": warnings.current(), "update": new["version"] if new else None,
             "apps": sum(bool(apps.meta(name).get("update")) for name in apps.names()), "system": packages.known(),
-            "uptime": sensors.uptime(), "shutdown": settings.planned_shutdown()}
+            "uptime": sensors.uptime()}
 
 
 _attention = {"time": 0, "items": []}
@@ -251,13 +251,7 @@ def set_settings(request):
 
 @route("POST", "/api/power")
 def power(request):
-    what = request.text("what")
-    if what == "later":
-        settings.plan_shutdown(request.get("minutes"))
-    elif what == "cancel":
-        settings.cancel_shutdown()
-    else:
-        settings.power(what)
+    settings.power(request.text("what"))
 
 
 @route("GET", "/api/backup")

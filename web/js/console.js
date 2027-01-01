@@ -37,8 +37,7 @@ function open(box, container) {
   socket.onmessage = (e) => term.write(new Uint8Array(e.data));
   socket.onclose = () => term.write("\r\n[verbinding gesloten]\r\n");
   socket.onopen = () => { resize(); term.focus(); };
-  // Na het wachtwoord begint de shell pas; die moet de maat van het vak nog horen.
-  term.onData((data) => { send({ in: data }); if (data === "\r") setTimeout(resize, 300); });
+  term.onData((data) => send({ in: data }));
   const observer = new ResizeObserver(resize);
   observer.observe(box);
   return () => { observer.disconnect(); socket.onclose = null; socket.close(); term.dispose(); };

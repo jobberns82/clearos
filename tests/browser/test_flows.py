@@ -380,19 +380,17 @@ def test_zoeken_in_het_menu(page):
     page.wait_for_selector("text=Geen processen gevonden")
 
 
-def test_later_afsluiten(page):
+def test_vak_van_de_server(page):
     sign_in(page)
     box = page.locator(".server")
+    page.wait_for_selector(".server small:has-text('aan')")
     before = box.bounding_box()
     page.click(".server summary")
     assert abs(box.bounding_box()["height"] - before["height"]) < 1      # het vak blijft even groot
-    page.click("button[title='Uitgesteld afsluiten']")
-    page.click("dialog[open] button:has-text('Inplannen')")
-    page.wait_for_selector(".server :text('Sluit af om')")
-    page.click(".server summary")
-    page.click("button[title='Gepland afsluiten annuleren']")
-    page.wait_for_selector(".server small:has-text('aan')")
-    assert ["shutdown", "-P", "+60"] in page.server.fake.calls and ["shutdown", "-c"] in page.server.fake.calls
+    page.click(".server button:has-text('Afsluiten')")
+    page.click("dialog[open] button:has-text('Annuleren')")
+    page.wait_for_selector("dialog", state="detached")                   # een gesloten venster blijft niet achter
+    assert not [c for c in page.server.fake.calls if "poweroff" in c]
 
 
 def test_mobiel_menu(page):
@@ -443,7 +441,7 @@ def test_schijf_aankoppelen_en_formatteren(page):
     assert jobs.get("schijf").state == "klaar" and [c for c in page.server.fake.calls if c[0] == "mkfs.ext4"]
     page.goto(page.base + "#/schijven/sda")
     page.wait_for_selector("text=Dit is de systeemschijf")
-    assert not page.locator("button:has-text('Formatteren')").count()
+    assert not page.locator("main button:has-text('Formatteren')").count()
 
 
 def test_shares_maken(page, monkeypatch):

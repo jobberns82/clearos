@@ -17,7 +17,7 @@ export default async function shares(page) {
   const remove = (s) => confirm(`Share ${s.name} verwijderen?`, "Alleen de share verdwijnt. De bestanden blijven staan.", "Verwijderen", async () => { await api("/api/shares/delete", { name: s.name }); await draw(); });
   async function draw() {
     data = await api("/api/shares");
-    add.disabled = !data.installed;
+    add.update({ disabled: !data.installed });
     top.sub(data.installed ? `Bereikbaar als \\\\${data.host}` : "Nog niet geïnstalleerd");
     fill(notes, !data.installed ? missing("Voor shares is Samba nodig.", "samba", draw) : !data.visible ? missing("De shares zijn niet zichtbaar in het netwerk.", "samba", draw) : null, jobNote(data.job));
     if (!data.shares.length) { list.rows.drawn = null; fill(list.rows, emptyRow("Nog geen shares")); return; }

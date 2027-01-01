@@ -5,6 +5,7 @@ Draait alleen op een wegwerpserver van GitHub: er wordt echt geïnstalleerd, gef
 import http.client
 import json
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -135,11 +136,35 @@ def app():
     assert panel.call("/api/apps")["apps"] == [] and config.is_dir()
 
 
+def terminal():
+    """Inloggen in de terminal; de shell moet meteen de maat kennen die de browser vooraf doorgaf."""
+    sock = socket.create_connection(("127.0.0.1", 8090), timeout=20)
+    sock.sendall((f"GET /ws/terminal HTTP/1.1\r\nHost: 127.0.0.1:8090\r\nOrigin: http://127.0.0.1:8090\r\nCookie: {panel.cookie}\r\n"
+                  "Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: cHJvZWZwcm9lZnByb2VmIQ==\r\n\r\n").encode())
+    seen = b""
+
+    def send(value):
+        data = json.dumps(value).encode()
+        assert len(data) < 126
+        sock.sendall(bytes([0x81, 0x80 | len(data), 0, 0, 0, 0]) + data)   # masker van nullen
+
+    def until(text):
+        nonlocal seen
+        while text not in seen:
+            part = sock.recv(4096)
+            assert part, seen
+            seen += part
+    until(b"Wachtwoord voor")
+    send({"size": [133, 41]})
+    send({"in": PASSWORD + "\r"})
+    until(b"$ ")
+    send({"in": "stty size; id -un\r"})
+    until(b"41 133")
+    until(USER.encode() + b"\r\n")
+    sock.close()
+
+
 def server():
-    panel.call("/api/power", {"what": "later", "minutes": 240})
-    assert panel.call("/api/status")["shutdown"]
-    panel.call("/api/power", {"what": "cancel"})
-    assert panel.call("/api/status")["shutdown"] is None
     sh("systemctl", "restart", "clearos")
     started()
     assert panel.call("/api/session")["user"] == USER                 # ingelogd blijven na een herstart
@@ -160,6 +185,6 @@ if __name__ == "__main__":
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.getuid() != 0:
         sys.exit("Alleen voor de wegwerpserver van GitHub, als root.")
     started()
-    for step in (inloggen, schijf, app, server):
+    for step in (inloggen, schijf, app, terminal, server):
         step()
         print(f"{step.__name__}: goed", flush=True)

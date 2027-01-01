@@ -26,12 +26,13 @@ export default async function dashboard(page) {
   const none = panel("Apps", h("div", { class: "wrap" }, h("span", { class: "grow soft" }, "Nog geen apps."), h("a", { class: "btn pri", href: "#/app" }, icon("plus"), "App toevoegen")));
   for (const part of [favorites, usagePanel, none]) part.hidden = true;
   page.append(top.el, h("div", { class: "grid3" }, cpu.el, memory.el, storage.el), problemPanel, freshPanel, favorites, usagePanel, none);
-  let width = 0;
-  new ResizeObserver(([{ contentRect }]) => {   // alleen de breedte telt: het wegvallen van tegels verandert de hoogte
-    if (contentRect.width === width) return;
-    width = contentRect.width;
-    requestAnimationFrame(() => oneRow(tiles));
-  }).observe(tiles);
+  let favoriteApps = [];
+  // Eén rij tegels: zoveel apps als er kolommen passen.
+  function drawTiles() {
+    const columns = getComputedStyle(tiles).gridTemplateColumns.split(" ").length;
+    renew(tiles, favoriteApps.slice(0, columns), { key: (app) => app.name, make: (app) => tile(app) });
+  }
+  new ResizeObserver(drawTiles).observe(tiles);
 
   async function draw() {
     const { live, storage: disks, apps, usage } = await api("/api/dashboard");
@@ -41,8 +42,8 @@ export default async function dashboard(page) {
     storage.update({ main: bytes(used), percent: total ? (100 * used) / total : null, text: `${bytes(total)} op ${plural(disks.length, "schijf", "schijven")}` });
     favorites.hidden = !apps.length;
     none.hidden = !!apps.length;
-    renew(tiles, apps, { key: (app) => app.name, make: (app) => tile(app) });
-    oneRow(tiles);
+    favoriteApps = apps;
+    drawTiles();
     usagePanel.hidden = !usage.length;
     const busy = usage.reduce((sum, app) => sum + app.cpu, 0) || 1;
     renew(busiest.rows, usage, { key: (app) => app.name, live: true, make: (app) => rowLink(`#/app/${app.name}`, named(picture(app), app.title),
@@ -63,12 +64,4 @@ export default async function dashboard(page) {
   await draw();
   every(page, 5000, draw);
   every(page, 30000, check);
-}
-
-// Eén rij tegels: wat niet past, valt weg. Meet de plek, want het aantal kolommen hangt af van de breedte.
-function oneRow(tiles) {
-  const all = [...tiles.children];
-  for (const el of all) el.hidden = false;
-  const first = all[0]?.offsetTop, extra = all.filter((el) => el.offsetTop > first);
-  for (const el of extra) el.hidden = true;
 }

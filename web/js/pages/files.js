@@ -16,40 +16,40 @@ export default async function files(page, [start]) {
   const list = table("16px minmax(0, 1fr) 90px 90px", "16px minmax(0, 1fr)", ["", "Naam", wide("Grootte"), wide("Gewijzigd")]);
   const up = iconButton("up", "Map omhoog", () => open(path.slice(0, path.lastIndexOf("/")) || "/"));
   const copy = button("Kopiëren", () => take(false), { kind: "sm" }), cut = button("Knippen", () => take(true), { kind: "sm" });
-  const paste = button("Plakken", put, { kind: "sm" }), remove = button("Verwijderen", drop, { kind: "sm" });
+  const paste = button("Plakken", () => put(), { kind: "sm" }), remove = button("Verwijderen", drop, { kind: "sm" });
   const contents = panel("Inhoud", list.el, up, copy, cut, paste, remove), title = contents.querySelector("h2");
   page.append(top.el, notes, contents);
 
   function bar() {
     const inside = path !== "/";
     title.textContent = selected.size ? `${selected.size} geselecteerd` : "Inhoud";
-    up.disabled = create.disabled = !inside;
-    for (const b of [copy, cut, remove]) b.disabled = !selected.size;
-    paste.disabled = !clipboard || !inside;
-    paste.textContent = clipboard ? `Plakken (${clipboard.sources.length})` : "Plakken";
+    up.disabled = !inside;
+    create.update({ disabled: !inside });
+    for (const b of [copy, cut, remove]) b.update({ disabled: !selected.size });
+    paste.update({ disabled: !clipboard || !inside, label: clipboard ? `Plakken (${clipboard.sources.length})` : "Plakken" });
   }
   function take(move) {
     clipboard = { sources: [...selected].map(full), move };
     toast(`${plural(selected.size, "item", "items")} ${move ? "geknipt" : "gekopieerd"}. Open een map en plak.`);
-    setTimeout(bar);   // nadat de knop zelf weer is teruggezet
+    bar();
   }
-  async function put() {
-    await attempt(async () => {
-      await api("/api/files/paste", { path, ...clipboard });
-      if (clipboard.move) clipboard = null;
-      setTimeout(() => attempt(poll), 500);
-    });
-    setTimeout(bar);
-  }
+  // Een nieuwe taak staat meteen in beeld, ook als de vorige net zo afliep.
+  const watch = () => { seen = ""; return poll(); };
+  const put = () => attempt(async () => {
+    await api("/api/files/paste", { path, ...clipboard });
+    if (clipboard.move) clipboard = null;
+    bar();
+    await watch();
+  });
   function drop() {
     const sources = [...selected].map(full), what = sources.length === 1 ? [...selected][0] : plural(sources.length, "item", "items");
     confirm("Verwijderen?", `${what} wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.`, "Verwijderen", async () => {
       await api("/api/files/delete", { sources });
       if (clipboard) clipboard.sources = clipboard.sources.filter((s) => !sources.includes(s));
       if (!clipboard?.sources.length) clipboard = null;
-      setTimeout(() => attempt(poll), 500);
+      bar();
+      await watch();
     });
-    setTimeout(bar);
   }
 
   async function draw() {
@@ -88,5 +88,5 @@ export default async function files(page, [start]) {
   bar();   // zonder selectie zijn de knoppen meteen uit
   await draw();
   await poll();
-  every(page, 1500, poll);
+  every(page, 1000, poll);
 }

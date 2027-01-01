@@ -56,10 +56,10 @@ async function detail(page, name) {
     partitions(d, data.users, start, draw), operations(d, data.sleep, start, draw),
     smart.kenmerken?.length ? panel("SMART-kenmerken", facts(smart.kenmerken.map((k) => [k.naam, k.waarde]))) : null);
   }
-  // Een schijftaak loopt op de achtergrond; even later kijken hoe het ermee staat.
-  async function start(path, payload) { await api(path, payload); setTimeout(() => attempt(draw), 700); }
+  // Een schijftaak loopt op de achtergrond. Hij staat meteen in beeld en wordt gevolgd tot hij klaar is.
+  async function start(path, payload) { await api(path, payload); await draw(); }
   await draw();
-  every(page, 2000, async () => { if (busy) await draw(); });
+  every(page, 1000, async () => { if (busy) await draw(); });
 }
 
 function smartText(s, draw) {
