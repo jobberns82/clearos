@@ -150,6 +150,21 @@ def test_alle_paginas_openen(page):
         assert not page.locator(".toast.error").count(), (name, page.locator(".toast").all_inner_texts())
 
 
+def test_terug_naar_de_vorige_pagina(page):
+    sign_in(page)
+    page.click("nav a[href='#/schijven']")
+    page.click("a[href='#/schijven/sdb']")
+    page.wait_for_selector("h2:has-text('Gegevens')")
+    page.go_back()   # de terugknop van de browser
+    page.wait_for_selector("h1:has-text('Schijven')")
+    page.go_forward()
+    page.wait_for_selector("h2:has-text('Gegevens')")
+    page.reload()
+    page.wait_for_selector("h2:has-text('Gegevens')")
+    page.click("main a.btn[href='#/schijven']")   # de terugknop op de pagina
+    page.wait_for_selector("h1:has-text('Schijven')")
+
+
 def test_tegels_slepen(page):
     sign_in(page)
     for name in ("een", "twee", "drie"):

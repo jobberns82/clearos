@@ -108,8 +108,6 @@ function shell(session) {
   const open = h("button", { type: "button", class: "sq menu-button", "aria-label": "Menu", "aria-expanded": "false", onclick: () => toggle(!app.classList.contains("open")) }, icon("menu"));
   const app = h("div", { class: "app" }, brand(),
     h("header", { class: "top" }, open,
-      h("button", { type: "button", class: "sq hide", title: "Terug", "aria-label": "Terug", onclick: () => history.back() }, icon("left")),
-      h("button", { type: "button", class: "sq hide", title: "Vooruit", "aria-label": "Vooruit", onclick: () => history.forward() }, icon("right")),
       h("div", { class: "crumbs" }, h("span", { class: "hide" }, session.host), h("span", { class: "hide" }, "›"), where),
       h("span", { class: "grow" }), h("a", { class: "sq round", href: "#/logboek", title: "Logboek", "aria-label": "Logboek" }, icon("bell"))),
     h("nav", { class: "side", "aria-label": "Menu" },

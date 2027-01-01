@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.9.2
+- De pijltjes terug en vooruit linksboven zijn weg; in Safari deden ze niets. Teruggaan kan met de terugknop op de pagina of die van de browser.
+
 ## 0.9.1
 Opgeschoond: geen vaste wachttijden en omwegen meer.
 - Schijven en Bestanden tonen een taak meteen en volgen hem tot hij klaar is. Voorheen zat daar een vaste wachttijd tussen.
