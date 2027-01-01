@@ -165,6 +165,22 @@ def test_terug_naar_de_vorige_pagina(page):
     page.wait_for_selector("h1:has-text('Schijven')")
 
 
+def test_potlood_alleen_bij_aanwijzen(page):
+    store_app("demo", "services:\n  demo:\n    image: traefik/whoami\n")
+    sign_in(page)
+    page.goto(page.base + "#/apps")
+    pencil = page.locator("[data-app=demo] [title=Bewerken]")
+    shown = playwright.expect(pencil)
+    shown.to_have_css("opacity", "0")
+    page.hover("[data-app=demo]")
+    shown.to_have_css("opacity", "1")
+    page.mouse.move(0, 0)
+    shown.to_have_css("opacity", "0")
+    pencil.focus()
+    page.keyboard.press("Shift+Tab")   # met het toetsenbord blijft hij te vinden
+    shown.to_have_css("opacity", "1")
+
+
 def test_tegels_slepen(page):
     sign_in(page)
     for name in ("een", "twee", "drie"):

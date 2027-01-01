@@ -43,7 +43,7 @@ svg.bold { stroke-width: 3; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px;
   border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); white-space: nowrap;
 }
-.btn, .ib, .tab, .sq { transition: scale .18s var(--press), background-color .12s; }
+.btn, .ib, .tab, .sq { transition: scale .18s var(--press), background-color .12s, opacity .12s; }
 .btn:active:not(:disabled), .ib:active:not(:disabled), .tab:active, .sq:active { scale: .96; transition-duration: .06s; }
 .btn:hover:not(:disabled) { background: var(--surface2); }
 .btn.pri { border-color: var(--p); background: var(--p); color: #fff; }

@@ -37,6 +37,7 @@
 .tile .av { width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 14px; font-size: 21px; }
 .tile b { display: block; font-weight: 500; }
 .tile .ib { position: absolute; top: 6px; right: 6px; }
+@media (hover: hover) { .tile:not(:hover, :has(:focus-visible)) .ib { opacity: 0; } }   /* met een aanraakscherm altijd zichtbaar */
 .tile .fresh { position: absolute; top: 12px; left: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--p-hi); }
 .tile.held { z-index: 5; translate: none; scale: 1.04; box-shadow: 0 24px 44px -20px #0a344280; cursor: grabbing; transition: box-shadow .2s, scale .2s var(--press); }
 .tile.held * { pointer-events: none; }

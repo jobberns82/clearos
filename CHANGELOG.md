@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.9.3
+- Het potloodje op een app verschijnt pas als je de app aanwijst. Op een aanraakscherm blijft het altijd zichtbaar.
+
 ## 0.9.2
 - De pijltjes terug en vooruit linksboven zijn weg; in Safari deden ze niets. Teruggaan kan met de terugknop op de pagina of die van de browser.
 
