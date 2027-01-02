@@ -31,7 +31,7 @@ def dashboard(request):
     """Kerncijfers, de vaakst geopende apps en de apps die nu het meeste vragen."""
     found, usage = actions.overview(), monitor.app_usage()
     busiest = sorted((a for a in found if a["name"] in usage), key=lambda a: (-usage[a["name"]]["cpu"], -usage[a["name"]]["mem"]))
-    return {"live": monitor.brief(), "storage": metrics.storage(warnings.mounts(warnings.disks())),
+    return {"live": monitor.brief(), "trend": monitor.trend(), "storage": metrics.storage(warnings.mounts(warnings.disks())),
             "apps": sorted(found, key=lambda a: -a["opened"])[:12],
             "usage": [{**{k: a[k] for k in ("name", "title", "logo")}, **usage[a["name"]]} for a in busiest[:5]]}
 

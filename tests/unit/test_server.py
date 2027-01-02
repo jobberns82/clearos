@@ -425,6 +425,12 @@ def test_dashboard_toont_vaakst_gebruikt_en_aandacht(web):
         assert board()["usage"] == [{"name": "een", "title": "een", "logo": 0, "cpu": 3.0, "mem": 20}]
     finally:
         del monitor._latest["containers"]
+    before = board()["trend"]
+    monitor.record("cpu", 12)
+    monitor.record("mem.pct", 34)
+    after = board()["trend"]
+    assert after["step"] == monitor.TICK and after["count"] > before["count"]
+    assert 12 in after["cpu"] and 34 in after["mem"] and len(after["cpu"]) <= 60
     assert web("GET", "/api/attention")[0] == 401
     store.set_meta("een", update=True)
     routes_system._attention["time"] = 0

@@ -41,10 +41,12 @@ class Series:
         self.rings = [deque(maxlen=n) for _, _, n in RANGES]
         self.sums = [0.0] * len(RANGES)
         self.counts = [0] * len(RANGES)
+        self.total = 0                   # metingen sinds de start, zodat de pagina weet welke nieuw zijn
         self.seen = time.time()
 
     def add(self, value, repeat=1):
         for _ in range(repeat):
+            self.total += 1
             for i, (_, per, _points) in enumerate(RANGES):
                 self.sums[i] += value
                 self.counts[i] += 1
@@ -292,6 +294,14 @@ def brief():
     cpu, mem = data["cpu"], data["mem"]
     return {"cpu": cpu["total"], "threads": cpu["count"], "temp": cpu["temp"],
             "mem": mem["percent"], "mem_used": mem["used"], "mem_total": mem["total"]}
+
+
+def trend():
+    """De laatste minuten van processor en geheugen, in procenten, voor de lijnen op het dashboard."""
+    ensure()
+    with _lock:
+        return {"count": _series["cpu"].total, "step": TICK,
+                "cpu": list(_series["cpu"].rings[0]), "mem": list(_series["mem.pct"].rings[0])}
 
 
 def app_usage():

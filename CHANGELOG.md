@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.9.7
+- Dashboard: Processor en Geheugen tonen een lijn van de laatste minuten. Opslag toont een staafje per schijf, rood vanaf 90%. Aanwijzen laat de cijfers van dat moment of die schijf zien.
+
 ## 0.9.6
 - Het logo heeft dezelfde volle kleur als de knoppen, ook in de donkere weergave. De iconen van het tabblad en de webapp zijn meegegaan.
 

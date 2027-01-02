@@ -208,6 +208,67 @@ def test_tegel_toont_de_stand_met_een_teken(page):
     page.unroute_all(behavior="wait")
 
 
+def test_lijnen_en_staafjes_op_het_dashboard(page):
+    """De lijn schuift door zonder sprong, aanwijzen leest een meting uit en een volle schijf valt op."""
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    found = {"count": 500}
+
+    def answer(route):
+        data = route.fetch().json()
+        count = found["count"] = found["count"] + 1
+        numbers = range(count - 59, count + 1)
+        data["live"].update(mem_total=100e9, mem_used=40e9, mem=40)
+        data["trend"] = {"count": count, "step": 5, "cpu": [n % 90 for n in numbers], "mem": [40 + n % 7 for n in numbers]}
+        data["storage"] = [{"name": "Systeem", "total": 100e9, "used": 20e9, "percent": 20}, {"name": "Data", "total": 4e12, "used": 3.8e12, "percent": 95}]
+        route.fulfill(json=data)
+    page.route("**/api/dashboard", answer)
+    sign_in(page)
+    card = lambda n: page.locator(".stat").nth(n)
+    page.wait_for_selector(".trend .dot")
+    jump = page.evaluate("""async () => {
+        let last = null, most = 0;
+        for (const end = performance.now() + 7000; performance.now() < end;) {
+          await new Promise(requestAnimationFrame);
+          const x = parseFloat(document.querySelector(".trend .line").getAttribute("d").slice(1));
+          if (last !== null) { const step = (last - x + 200) % 2; most = Math.max(most, Math.min(step, 2 - step)); }
+          last = x;
+        }
+        return most; }""")
+    assert jump < .5   # procent van de breedte
+    box = card(0).locator(".trend").bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + 20)
+    playwright.expect(card(0).locator("small")).to_contain_text("min geleden")
+    shown = int(card(0).locator(".value").inner_text().rstrip("%"))
+    assert (found["count"] - 28 - shown) % 90 <= 4   # het midden van 50 metingen, plus wat nog binnenschuift
+    page.mouse.move(0, 0)
+    playwright.expect(card(0).locator("small")).to_contain_text("thread")
+    assert page.locator(".levels b.full").count() == 1
+    page.locator(".levels > span").nth(1).hover()
+    playwright.expect(card(2).locator("small")).to_have_text("Data, 4 TB")
+    playwright.expect(card(2).locator(".value")).to_contain_text("95%")
+    page.mouse.move(0, 0)
+    playwright.expect(card(2).locator("small")).to_contain_text("op 2 schijven")
+    card(1).locator(".trend").click()   # ook op de lijn blijft het vak een link
+    page.wait_for_url("**/#/monitor/mem")
+    page.set_viewport_size({"width": 390, "height": 800})   # op de telefoon staan ze er ook
+    page.goto(page.base + "#/dashboard")
+    playwright.expect(page.locator(".trend:visible, .levels:visible")).to_have_count(3)
+    assert not errors
+
+
+def test_lijn_verschijnt_pas_bij_genoeg_metingen(page):
+    def answer(route):
+        data = route.fetch().json()
+        data["trend"] = {"count": 3, "step": 5, "cpu": [1, 2, 3], "mem": [1, 2, 3]}
+        route.fulfill(json=data)
+    page.route("**/api/dashboard", answer)
+    sign_in(page)
+    page.wait_for_selector(".levels > span")
+    assert page.locator(".trend:visible").count() == 0
+    assert page.locator(".stat .value").first.inner_text() != "–"
+
+
 def test_tegels_slepen(page):
     sign_in(page)
     for name in ("een", "twee", "drie"):
