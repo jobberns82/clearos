@@ -705,7 +705,7 @@ def test_kleurthema_kiezen_en_onthouden(page):
     chosen, mark = page.evaluate(accent), "getComputedStyle(document.querySelector('.brand svg')).fill"
     page.reload()
     page.wait_for_selector(".swatches [aria-pressed=true]:has-text('Oranje')")
-    assert page.evaluate(accent) == chosen and page.evaluate(mark) == "rgb(255, 159, 61)"      # het logo kleurt mee
+    assert page.evaluate(accent) == chosen and page.evaluate(mark) == "rgb(255, 130, 1)"      # het logo kleurt mee
 
 
 def test_geen_schadelijke_tekst_in_de_pagina(page):

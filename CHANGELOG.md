@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.9.6
+- Het logo heeft dezelfde volle kleur als de knoppen, ook in de donkere weergave. De iconen van het tabblad en de webapp zijn meegegaan.
+
 ## 0.9.5
 - Nieuw logo: de druppel met glans, zonder vierkantje erachter. Hij kleurt mee met het thema.
 - Ook het icoon in het browsertabblad en van de webapp is een losse druppel. Het icoon voor iPhone en iPad heeft een licht petroleum achtergrond.
